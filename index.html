@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quantum Forge — AI-Powered Quantum Computing Tools</title>
+  <meta name="description"
+    content="MCP server giving Claude 21 quantum computing tools — VQE, QEC, noise mitigation, QML. Built by Ali Subhan.">
+  <meta name="keywords"
+    content="quantum computing, MCP server, Claude AI, VQE, quantum error correction, Qiskit, PennyLane, quantum ML">
+  <meta property="og:title" content="Quantum Forge">
+  <meta property="og:description" content="Your AI just learned quantum physics.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&display=swap"
+    rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: '#020208',
+            surface: '#0A0A12',
+            cyan: '#00F5FF',
+            purple: '#8B5CF6',
+            text: {
+              primary: '#FFFFFF',
+              secondary: '#A1A1AA'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+            display: ['Syne', 'sans-serif'],
+          },
+          animation: {
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'glow': 'glow 2s ease-in-out infinite alternate',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            glow: {
+              'from': { textShadow: '0 0 10px #00F5FF, 0 0 20px #00F5FF' },
+              'to': { textShadow: '0 0 20px #00F5FF, 0 0 30px #00F5FF' }
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #020208;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #1F1F2E;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8B5CF6;
+    }
+
+    /* Utilities */
+    .glass {
+      background: rgba(2, 2, 8, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .terminal-window {
+      background: #05050A;
+      border: 1px solid #1F1F2E;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .terminal-window:hover {
+      border-color: #8B5CF6;
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .terminal-header {
+      background: #0F0F16;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid #1F1F2E;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .code-block {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #E2E8F0;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #FFFFFF 0%, #A1A1AA 100%);
+      -webkit-background-clip: text;
+      /* For Safari/Chrome */
+      background-clip: text;
+      /* Standard property */
+      -webkit-text-fill-color: transparent;
+    }
+
+    .cyan-glow {
+      box-shadow: 0 0 15px rgba(0, 245, 255, 0.3);
+    }
+
+    .purple-glow:hover {
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+    }
+
+    /* Particle Canvas */
+    #hero-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.6;
+    }
+  </style>
+</head>
+
+<body class="bg-bg text-text-secondary font-sans antialiased selection:bg-cyan selection:text-black overflow-x-hidden">
+
+  <!-- Navigation -->
+  <nav class="fixed w-full z-50 glass transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-3 group">
+        <img src="assets/logo.svg" alt="Quantum Forge"
+          class="h-10 w-10 group-hover:drop-shadow-[0_0_8px_rgba(0,245,255,0.5)] transition-all">
+        <div class="flex flex-col">
+          <span class="font-display font-bold text-white text-lg tracking-wider leading-none">QUANTUM</span>
+          <span class="font-display font-bold text-white text-lg tracking-wider leading-none">FORGE</span>
+        </div>
+      </a>
+
+      <!-- Links -->
+      <div class="hidden md:flex items-center gap-8 font-mono text-sm">
+        <a href="#tools" class="hover:text-cyan transition-colors">Tools</a>
+        <a href="#demo" class="hover:text-cyan transition-colors">Demo</a>
+        <a href="#" class="hover:text-cyan transition-colors">Pricing</a>
+        <a href="#" class="hover:text-cyan transition-colors">Docs</a>
+      </div>
+
+      <!-- CTA -->
+      <a href="https://buy.polar.sh/polar_cl_396IhqxvkqcumpmMoPzD6R73DhujqPuZk9Rwx4TkuI4"
+        class="hidden md:block border border-cyan text-cyan px-6 py-2 font-mono text-sm hover:bg-cyan hover:text-black transition-all duration-300 cyan-glow">
+        Get Free Trial
+      </a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+    <canvas id="hero-canvas"></canvas>
+
+    <div class="relative z-10 max-w-5xl mx-auto px-6 text-center">
+      <div class="inline-block mb-4 px-3 py-1 border border-purple/30 rounded-full bg-purple/10 backdrop-blur-sm">
+        <span class="text-purple font-mono text-xs uppercase tracking-widest">v1.0 Now Available</span>
+      </div>
+
+      <h1 class="font-display font-bold text-5xl md:text-7xl lg:text-8xl text-white leading-tight mb-6">
+        Your AI Just Learned<br>
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan to-purple">Quantum Physics.</span>
+      </h1>
+
+      <p class="max-w-2xl mx-auto text-lg md:text-xl text-gray-400 mb-10 font-light leading-relaxed">
+        Quantum Forge is an MCP server that gives Claude <span class="text-white font-medium">21 real quantum computing
+          tools</span>.
+        VQE, error correction, QML, and circuit optimization. Infrastructure handled. No PhD required.
+      </p>
+
+      <div class="flex flex-col md:flex-row items-center justify-center gap-6 mb-16">
+        <a href="https://buy.polar.sh/polar_cl_396IhqxvkqcumpmMoPzD6R73DhujqPuZk9Rwx4TkuI4"
+          class="bg-cyan text-black px-8 py-4 font-mono font-bold text-lg hover:bg-white hover:scale-105 transition-all duration-300 cyan-glow w-full md:w-auto">
+          Start Free Trial — 3 Days Free
+        </a>
+        <a href="#demo"
+          class="border border-purple text-purple px-8 py-4 font-mono font-bold text-lg hover:bg-purple hover:text-white transition-all duration-300 purple-glow w-full md:w-auto flex items-center justify-center gap-2 group">
+          See Live Demo <i class="fas fa-arrow-down transform group-hover:translate-y-1 transition-transform"></i>
+        </a>
+      </div>
+
+      <div class="border-t border-white/5 pt-8">
+        <p class="text-xs font-mono text-gray-500 uppercase tracking-widest mb-4">Built on Industry Standards</p>
+        <div class="flex flex-wrap justify-center gap-4 text-gray-400 font-mono text-sm">
+          <span class="px-3 py-1 bg-white/5 rounded border border-white/5">Qiskit</span>
+          <span class="px-3 py-1 bg-white/5 rounded border border-white/5">PennyLane</span>
+          <span class="px-3 py-1 bg-white/5 rounded border border-white/5">Stim</span>
+          <span class="px-3 py-1 bg-white/5 rounded border border-white/5">Mitiq</span>
+          <span class="px-3 py-1 bg-white/5 rounded border border-white/5">PySCF</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem Section -->
+  <section class="py-24 bg-[#05050C] relative">
+    <div class="absolute inset-0 bg-gradient-to-b from-bg to-transparent h-20 pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-6">
+      <h2 class="font-display font-bold text-4xl text-white mb-16 text-center">Quantum Development Is <span
+          class="text-purple">Brutal.</span></h2>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <!-- Card 1 -->
+        <div
+          class="p-8 border border-white/5 hover:border-cyan/30 bg-white/[0.02] rounded-xl transition-all duration-300 group hover:-translate-y-2">
+          <div class="text-4xl mb-6 group-hover:scale-110 transition-transform duration-300">🕐</div>
+          <h3 class="font-display font-bold text-xl text-white mb-4">The boilerplate nightmare.</h3>
+          <p class="text-gray-400 leading-relaxed">
+            80% of your time is spent on Hamiltonian setup, noise configs, and transpiler arguments. All before you even
+            start the real physics.
+          </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div
+          class="p-8 border border-white/5 hover:border-purple/30 bg-white/[0.02] rounded-xl transition-all duration-300 group hover:-translate-y-2">
+          <div class="text-4xl mb-6 group-hover:scale-110 transition-transform duration-300">🐛</div>
+          <h3 class="font-display font-bold text-xl text-white mb-4">Silent simulation failures.</h3>
+          <p class="text-gray-400 leading-relaxed">
+            One wrong qubit mapping. One missing active space transformer. Your entire VQE simulation gives garbage
+            results with no error message.
+          </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div
+          class="p-8 border border-white/5 hover:border-cyan/30 bg-white/[0.02] rounded-xl transition-all duration-300 group hover:-translate-y-2">
+          <div class="text-4xl mb-6 group-hover:scale-110 transition-transform duration-300">🔁</div>
+          <h3 class="font-display font-bold text-xl text-white mb-4">Syntax whiplash.</h3>
+          <p class="text-gray-400 leading-relaxed">
+            Switching between Qiskit, PennyLane, Stim, and Mitiq means re-learning APIs constantly. Each library has its
+            own quirks and breaking changes.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-16 text-center">
+        <p class="font-display text-2xl text-white">
+          Quantum Forge solves all three. <br>
+          <span class="text-cyan">Your AI handles the infrastructure.</span> You focus on the physics.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo Section (Live Data) -->
+  <section id="demo" class="py-24 relative overflow-hidden">
+    <!-- Background decorative blob -->
+    <div
+      class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-purple/5 blur-[120px] rounded-full pointer-events-none">
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+      <div class="text-center mb-16">
+        <h2 class="font-display font-bold text-4xl text-white mb-4">Watch It Work. <span class="text-cyan">Real
+            Outputs.</span></h2>
+        <p class="text-gray-400 max-w-2xl mx-auto">
+          Every result below was generated live by Claude using Quantum Forge MCP tools during our validation phase.
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-8 items-start">
+
+        <!-- Demo 1: Hamiltonian -->
+        <div class="flex flex-col gap-4">
+          <div class="terminal-window h-[400px] flex flex-col">
+            <div class="terminal-header justify-between">
+              <div class="flex gap-2">
+                <div class="dot bg-red-500"></div>
+                <div class="dot bg-yellow-500"></div>
+                <div class="dot bg-green-500"></div>
+              </div>
+              <div class="text-xs text-gray-500 font-mono">hamiltonian_builder</div>
+            </div>
+            <div class="p-4 overflow-y-auto font-mono text-xs text-green-400">
+              <div class="mb-2"><span class="text-purple">➜</span> <span
+                  class="text-white">generate_hamiltonian(mol="H2", basis="sto-3g")</span></div>
+              <div class="opacity-80">
+                <span class="text-gray-500"># Output:</span><br>
+                Qubits required: 4<br>
+                Pauli terms: 15<br><br>
+                <span class="text-cyan">(-0.810548) * IIII</span><br>
+                <span class="text-cyan">(+0.172184) * IIIZ</span><br>
+                <span class="text-cyan">(-0.225753) * IIZI</span><br>
+                <span class="text-cyan">(+0.172184) * IZII</span><br>
+                <span class="text-cyan">(-0.225753) * ZIII</span><br>
+                <span class="text-cyan">(+0.120913) * IIZZ</span><br>
+                <span class="text-cyan">(+0.168928) * IZIZ</span><br>
+                <span class="text-cyan">(+0.045322) * IZZI</span><br>
+                <span class="text-cyan">(+0.045322) * ZIIZ</span><br>
+                <span class="text-cyan">(+0.168928) * ZIZI</span><br>
+                <span class="text-gray-500">... 5 more terms</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-center">
+            <h4 class="text-white font-bold font-display">H₂ Hamiltonian</h4>
+            <p class="text-sm text-gray-500 mt-1">4 qubits. 15 Pauli terms. Jordan-Wigner mapped. Ready for VQE in one
+              tool call.</p>
+          </div>
+        </div>
+
+        <!-- Demo 2: Resource Estimator -->
+        <div class="flex flex-col gap-4">
+          <div class="terminal-window h-[400px] flex flex-col border-purple/30">
+            <div class="terminal-header justify-between">
+              <div class="flex gap-2">
+                <div class="dot bg-red-500"></div>
+                <div class="dot bg-yellow-500"></div>
+                <div class="dot bg-green-500"></div>
+              </div>
+              <div class="text-xs text-gray-500 font-mono">resource_estimator</div>
+            </div>
+            <div class="p-4 overflow-y-auto font-mono text-xs text-purple-300">
+              <div class="mb-2"><span class="text-purple">➜</span> <span class="text-white">estimate(algo="vqe",
+                  size=12, backend="ibm_brisbane")</span></div>
+              <div class="opacity-80">
+                <span class="text-gray-500"># Output:</span><br>
+                Logical qubits: <span class="text-white">12</span><br>
+                Physical qubits: <span class="text-red-400">375,000</span><br>
+                Circuit depth: 17,221<br>
+                CNOT count: 10,368<br>
+                Feasibility: <span class="text-yellow-400">FAULT_TOLERANT_ERA</span><br>
+                Bottleneck: Current IBM max = 127 qubits<br><br>
+                <span class="text-gray-500">> Recommendation:</span><br>
+                Use simulator or reduce problem size.
+              </div>
+            </div>
+          </div>
+          <div class="text-center">
+            <h4 class="text-white font-bold font-display">Honest Feasibility</h4>
+            <p class="text-sm text-gray-500 mt-1">Quantum Forge gives you the honest answer. It tells you exactly why a
+              circuit won't run.</p>
+          </div>
+        </div>
+
+        <!-- Demo 3: QEC -->
+        <div class="flex flex-col gap-4">
+          <div class="terminal-window h-[400px] flex flex-col">
+            <div class="terminal-header justify-between">
+              <div class="flex gap-2">
+                <div class="dot bg-red-500"></div>
+                <div class="dot bg-yellow-500"></div>
+                <div class="dot bg-green-500"></div>
+              </div>
+              <div class="text-xs text-gray-500 font-mono">generate_qec_experiment</div>
+            </div>
+            <div class="p-4 overflow-y-auto font-mono text-xs text-blue-300">
+              <div class="mb-2"><span class="text-purple">➜</span> <span class="text-white">run_qec(code="surface", d=3,
+                  noise="circuit_level")</span></div>
+              <div class="opacity-80">
+                <span class="text-gray-500"># Output:</span><br>
+                Code: Surface Code (Rotated X)<br>
+                Noise model: Circuit-level (Biased)<br>
+                Physical p: 0.001<br>
+                Decoder: PyMatching (MWPM)<br>
+                Shots: 5,000<br><br>
+                <span class="text-white">Results:</span><br>
+                Logical Error: 0.0<br>
+                Status: <span class="text-green-400">✅ Error Suppression (LER < p)</span><br>
+                    <br>
+                    <span class="text-gray-500">> Plotting threshold curve... Done.</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-center">
+            <h4 class="text-white font-bold font-display">Full Stim Simulation</h4>
+            <p class="text-sm text-gray-500 mt-1">A complete Surface Code simulation with realistic noise. PhD-level
+              setup in seconds.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Tools Grid -->
+  <section id="tools" class="py-24 bg-surface border-t border-white/5">
+    <div class="max-w-7xl mx-auto px-6">
+      <h2 class="font-display font-bold text-4xl text-white mb-16 text-center">21 Tools. <span class="text-purple">Every
+          Layer of the Stack.</span></h2>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Category: Chemistry -->
+        <div class="col-span-full mb-4 mt-8 flex items-center gap-4">
+          <div class="h-px bg-white/10 flex-grow"></div>
+          <span class="font-mono text-cyan uppercase tracking-widest text-sm">⚗️ Quantum Chemistry</span>
+          <div class="h-px bg-white/10 flex-grow"></div>
+        </div>
+
+        <div
+          class="group p-6 rounded-lg bg-bg border border-white/5 hover:border-cyan/50 transition-all hover:-translate-y-1">
+          <h3 class="font-mono text-lg text-cyan mb-2">hamiltonian_builder</h3>
+          <p class="text-sm text-gray-400">Converts molecules (H2, LiH) into qubit Hamiltonian operators with
+            Jordan-Wigner mappings.</p>
+        </div>
+        <div
+          class="group p-6 rounded-lg bg-bg border border-white/5 hover:border-cyan/50 transition-all hover:-translate-y-1">
+          <h3 class="font-mono text-lg text-cyan mb-2">run_vqe</h3>
+          <p class="text-sm text-gray-400">Executes Variational Quantum Eigensolver with UCCSD ansatz and SPSA
+            optimizer.</p>
+        </div>
+
+        <!-- Category: Error Correction -->
+        <div class="col-span-full mb-4 mt-8 flex items-center gap-4">
+          <div class="h-px bg-white/10 flex-grow"></div>
+          <span class="font-mono text-purple uppercase tracking-widest text-sm">🛡️ Error Correction</span>
+          <div class="h-px bg-white/10 flex-grow"></div>
+        </div>
+
+        <div
+          class="group p-6 rounded-lg bg-bg border border-white/5 hover:border-purple/50 transition-all hover:-translate-y-1">
+          <h3 class="font-mono text-lg text-purple mb-2">generate_qec_experiment</h3>
+          <p class="text-sm text-gray-400">Simulates Surface, XZZX, and Honeycomb codes using Stim including
+            circuit-level noise.</p>
+        </div>
+        <div
+          class="group p-6 rounded-lg bg-bg border border-white/5 hover:border-purple/50 transition-all hover:-translate-y-1">
+          <h3 class="font-mono text-lg text-purple mb-2">qec_analyze</h3>
+          <p class="text-sm text-gray-400">Performs threshold sweeps, estimates logical error rates, and recommends
+            codes.</p>
+        </div>
+
+        <!-- Category: Noise & Hardware -->
+        <div class="col-span-full mb-4 mt-8 flex items-center gap-4">
+          <div class="h-px bg-white/10 flex-grow"></div>
+          <span class="font-mono text-green-400 uppercase tracking-widest text-sm">🔧 Noise & Hardware</span>
+          <div class="h-px bg-white/10 flex-grow"></div>
+        </div>
+
+        <div
+          class="group p-6 rounded-lg bg-bg border border-white/5 hover:border-green-400/50 transition-all hover:-translate-y-1">
+          <h3 class="font-mono text-lg text-green-400 mb-2">query_hardware</h3>
+          <p class="text-sm text-gray-400">Fetches live calibration data (T1, T2, Gate Errors) from real IBM Quantum
+            backends.</p>
+        </div>
+        <div
+          class="group p-6 rounded-lg bg-bg border border-white/5 hover:border-green-400/50 transition-all hover:-translate-y-1">
+          <h3 class="font-mono text-lg text-green-400 mb-2">error_mitigate</h3>
+          <p class="text-sm text-gray-400">Stacks ZNE, PEC, CDR, and Readout Error Mitigation (REM) using Mitiq.</p>
+        </div>
+        <div
+          class="group p-6 rounded-lg bg-bg border border-white/5 hover:border-green-400/50 transition-all hover:-translate-y-1">
+          <h3 class="font-mono text-lg text-green-400 mb-2">noise_aware_transpile</h3>
+          <p class="text-sm text-gray-400">Optimizes circuits using fidelity-weighted SABRE routing on specific error
+            graphs.</p>
+        </div>
+        <div
+          class="group p-6 rounded-lg bg-bg border border-white/5 hover:border-green-400/50 transition-all hover:-translate-y-1">
+          <h3 class="font-mono text-lg text-green-400 mb-2">pulse_scheduler</h3>
+          <p class="text-sm text-gray-400">Inserts dynamical decoupling sequences (XY4, CPMG) to suppress decoherence.
+          </p>
+        </div>
+
+        <!-- Category: QML -->
+        <div class="col-span-full mb-4 mt-8 flex items-center gap-4">
+          <div class="h-px bg-white/10 flex-grow"></div>
+          <span class="font-mono text-pink-400 uppercase tracking-widest text-sm">🤖 Quantum ML</span>
+          <div class="h-px bg-white/10 flex-grow"></div>
+        </div>
+
+        <div
+          class="group p-6 rounded-lg bg-bg border border-white/5 hover:border-pink-400/50 transition-all hover:-translate-y-1">
+          <h3 class="font-mono text-lg text-pink-400 mb-2">build_qnn</h3>
+          <p class="text-sm text-gray-400">Constructs QNNs with DataReuploading/StronglyEntangling layers and checks for
+            barren plateaus.</p>
+        </div>
+        <div
+          class="group p-6 rounded-lg bg-bg border border-white/5 hover:border-pink-400/50 transition-all hover:-translate-y-1">
+          <h3 class="font-mono text-lg text-pink-400 mb-2">quantum_kernel</h3>
+          <p class="text-sm text-gray-400">Generates fidelity and projected quantum kernels for integration with sklearn
+            SVC.</p>
+        </div>
+        <div
+          class="group p-6 rounded-lg bg-bg border border-white/5 hover:border-pink-400/50 transition-all hover:-translate-y-1">
+          <h3 class="font-mono text-lg text-pink-400 mb-2">encode_data</h3>
+          <p class="text-sm text-gray-400">Generates Angle, Amplitude, and IQP embedding circuits for classical data.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="mt-16 text-center">
+        <a href="https://buy.polar.sh/polar_cl_396IhqxvkqcumpmMoPzD6R73DhujqPuZk9Rwx4TkuI4"
+          class="inline-block bg-white text-black px-8 py-4 font-mono font-bold text-lg hover:bg-cyan hover:scale-105 transition-all duration-300">
+          Get All 21 Tools Now
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="py-24 bg-[#020208] border-t border-white/5">
+    <div class="max-w-7xl mx-auto px-6">
+      <h2 class="font-display font-bold text-4xl text-white mb-16 text-center">Set Up in <span class="text-cyan">3
+          Steps.</span></h2>
+
+      <div class="grid md:grid-cols-3 gap-12 relative">
+        <!-- Connecting Line (Desktop) -->
+        <div
+          class="hidden md:block absolute top-12 left-1/6 right-1/6 h-0.5 bg-gradient-to-r from-transparent via-cyan/50 to-transparent -z-10">
+        </div>
+
+        <!-- Step 1 -->
+        <div class="text-center group">
+          <div
+            class="w-24 h-24 mx-auto bg-surface border border-white/10 rounded-full flex items-center justify-center mb-6 group-hover:border-cyan/50 group-hover:shadow-[0_0_20px_rgba(0,245,255,0.2)] transition-all">
+            <span class="font-display font-bold text-3xl text-cyan">1</span>
+          </div>
+          <h3 class="font-display font-bold text-xl text-white mb-3">Subscribe</h3>
+          <p class="text-gray-400 text-sm leading-relaxed">
+            Get access via the Free Trial or Pro plan. Receive your MCP server credentials instantly.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="text-center group">
+          <div
+            class="w-24 h-24 mx-auto bg-surface border border-white/10 rounded-full flex items-center justify-center mb-6 group-hover:border-purple/50 group-hover:shadow-[0_0_20px_rgba(139,92,246,0.2)] transition-all">
+            <span class="font-display font-bold text-3xl text-purple">2</span>
+          </div>
+          <h3 class="font-display font-bold text-xl text-white mb-3">Connect to Claude</h3>
+          <div
+            class="text-left bg-[#0F0F16] p-4 rounded border border-white/5 font-mono text-xs text-gray-400 mb-2 relative group-item">
+            <button
+              class="copy-btn absolute top-2 right-2 text-[10px] text-gray-500 hover:text-white uppercase tracking-widest">Copy</button>
+            <pre class="overflow-x-auto"><code>"quantum_forge": {
+  "command": "PATH_TO_EXE",
+  "env": {
+    "LICENSE_KEY": "YOUR_KEY"
+  }
+}</code></pre>
+          </div>
+          <p class="text-gray-400 text-sm">Add one entry to your Claude Desktop config file. That's it.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="text-center group">
+          <div
+            class="w-24 h-24 mx-auto bg-surface border border-white/10 rounded-full flex items-center justify-center mb-6 group-hover:border-green-400/50 group-hover:shadow-[0_0_20px_rgba(74,222,128,0.2)] transition-all">
+            <span class="font-display font-bold text-3xl text-green-400">3</span>
+          </div>
+          <h3 class="font-display font-bold text-xl text-white mb-3">Ask Claude Anything</h3>
+          <div class="bg-cyan/10 border border-cyan/20 p-4 rounded-lg rounded-tl-none mb-3 text-left relative">
+            <div class="absolute -top-3 -left-[1px] text-cyan text-xs font-bold bg-[#020208] px-1">You</div>
+            <p class="text-gray-200 text-sm font-medium">"Find the ground state energy of LiH using VQE with noise
+              mitigation on IBM Brisbane"</p>
+          </div>
+          <p class="text-gray-400 text-sm">Claude calls the right tools automatically. You get production-grade code +
+            results.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="py-24 bg-surface border-t border-white/5 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+      <h2 class="font-display font-bold text-4xl text-white mb-16 text-center">Simple, Transparent <span
+          class="text-purple">Pricing.</span></h2>
+
+      <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-8 items-center">
+
+        <!-- Free Trial -->
+        <div
+          class="bg-bg border border-cyan/30 rounded-xl p-8 hover:transform hover:-translate-y-2 transition-all duration-300">
+          <div
+            class="inline-block bg-cyan/10 text-cyan text-xs font-bold px-3 py-1 rounded-full mb-6 tracking-widest uppercase">
+            Start Here</div>
+          <h3 class="font-display font-bold text-3xl text-white mb-2">$0 <span
+              class="text-lg text-gray-500 font-normal">/ 3 days</span></h3>
+          <p class="text-gray-400 mb-8 text-sm">Full access to test drive the power.</p>
+
+          <ul class="space-y-4 mb-8 text-sm text-gray-300">
+            <li class="flex items-center gap-3"><i class="fas fa-check text-cyan"></i> Access to all 21 tools</li>
+            <li class="flex items-center gap-3"><i class="fas fa-check text-cyan"></i> Full MCP integration</li>
+            <li class="flex items-center gap-3"><i class="fas fa-check text-cyan"></i> No credit card required</li>
+            <li class="flex items-center gap-3"><i class="fas fa-check text-cyan"></i> Cancel anytime</li>
+          </ul>
+
+          <a href="https://buy.polar.sh/polar_cl_396IhqxvkqcumpmMoPzD6R73DhujqPuZk9Rwx4TkuI4"
+            class="block w-full py-3 bg-cyan text-black text-center font-bold font-mono hover:bg-white transition-colors cyan-glow">
+            Start Free Trial
+          </a>
+        </div>
+
+        <!-- Pro Plan -->
+        <div
+          class="bg-[#0F0F16] border border-purple rounded-xl p-10 transform md:scale-105 shadow-[0_0_50px_rgba(139,92,246,0.15)] relative">
+          <div
+            class="absolute top-0 right-0 bg-purple text-white text-xs font-bold px-4 py-1 rounded-bl-xl tracking-widest uppercase shadow-[0_0_15px_rgba(139,92,246,0.5)]">
+            Most Popular</div>
+
+          <h3 class="font-display font-bold text-3xl text-white mb-2">$25 <span
+              class="text-lg text-gray-500 font-normal">/ month</span></h3>
+          <p class="text-gray-400 mb-8 text-sm">For serious quantum development.</p>
+
+          <ul class="space-y-4 mb-8 text-sm text-white">
+            <li class="flex items-center gap-3"><i class="fas fa-check text-purple"></i> All 21 tools unlimited</li>
+            <li class="flex items-center gap-3"><i class="fas fa-check text-purple"></i> Priority tool execution</li>
+            <li class="flex items-center gap-3"><i class="fas fa-check text-purple"></i> All quantum backends (IBM,
+              IonQ)</li>
+            <li class="flex items-center gap-3"><i class="fas fa-check text-purple"></i> Commercial use license</li>
+            <li class="flex items-center gap-3"><i class="fas fa-check text-purple"></i> Email support from Ali Subhan
+            </li>
+            <li class="flex items-center gap-3"><i class="fas fa-star text-yellow-400"></i> New tools added monthly</li>
+          </ul>
+
+          <a href="https://buy.polar.sh/polar_cl_yCDZlNsMuh53NW4RWvAeJE2oapqoUMlQjkHf44Cpwj9"
+            class="block w-full py-3 bg-white text-black text-center font-bold font-mono hover:bg-purple hover:text-white transition-all purple-glow">
+            Get Pro Access
+          </a>
+        </div>
+      </div>
+
+      <div class="text-center mt-12">
+        <p class="text-gray-500 text-xs text-center">Academic researchers: contact us for discounted pricing.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="py-24 bg-[#020208] border-t border-white/5">
+    <div class="max-w-3xl mx-auto px-6">
+      <h2 class="font-display font-bold text-4xl text-white mb-12 text-center">Common <span
+          class="text-cyan">Questions.</span></h2>
+
+      <div class="space-y-4">
+        <!-- Q1 -->
+        <div class="border border-white/5 rounded-lg bg-surface overflow-hidden">
+          <button class="faq-question w-full flex items-center justify-between p-6 text-left focus:outline-none">
+            <span class="font-display font-bold text-white">Does it work with Claude.ai or only the API?</span>
+            <i class="fas fa-chevron-down text-gray-500 transition-transform duration-300"></i>
+          </button>
+          <div class="hidden px-6 pb-6 text-gray-400 text-sm leading-relaxed border-t border-white/5 pt-4">
+            Both. Works with Claude Desktop (claude.ai app) via MCP config, and with any API client that supports the
+            Model Context Protocol.
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="border border-white/5 rounded-lg bg-surface overflow-hidden">
+          <button class="faq-question w-full flex items-center justify-between p-6 text-left focus:outline-none">
+            <span class="font-display font-bold text-white">Do I need to install Qiskit, PennyLane etc. myself?</span>
+            <i class="fas fa-chevron-down text-gray-500 transition-transform duration-300"></i>
+          </button>
+          <div class="hidden px-6 pb-6 text-gray-400 text-sm leading-relaxed border-t border-white/5 pt-4">
+            For running generated code locally yes — <code>pip install qiskit pennylane stim mitiq pyscf</code>. The MCP
+            server handles all the generation and logic. We provide a full setup guide after subscription.
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="border border-white/5 rounded-lg bg-surface overflow-hidden">
+          <button class="faq-question w-full flex items-center justify-between p-6 text-left focus:outline-none">
+            <span class="font-display font-bold text-white">Is the generated code production-ready?</span>
+            <i class="fas fa-chevron-down text-gray-500 transition-transform duration-300"></i>
+          </button>
+          <div class="hidden px-6 pb-6 text-gray-400 text-sm leading-relaxed border-t border-white/5 pt-4">
+            Yes. Every tool generates research-grade scripts with error handling, classical benchmarks, and physics
+            validation built in. Not toy examples.
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="border border-white/5 rounded-lg bg-surface overflow-hidden">
+          <button class="faq-question w-full flex items-center justify-between p-6 text-left focus:outline-none">
+            <span class="font-display font-bold text-white">Which quantum hardware backends are supported?</span>
+            <i class="fas fa-chevron-down text-gray-500 transition-transform duration-300"></i>
+          </button>
+          <div class="hidden px-6 pb-6 text-gray-400 text-sm leading-relaxed border-t border-white/5 pt-4">
+            IBM Brisbane, IBM Sherbrooke, IonQ Aria, Quantinuum H2, and all Aer simulators. New backends added on
+            request.
+          </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="border border-white/5 rounded-lg bg-surface overflow-hidden">
+          <button class="faq-question w-full flex items-center justify-between p-6 text-left focus:outline-none">
+            <span class="font-display font-bold text-white">What if quantum_forge gives a wrong answer?</span>
+            <i class="fas fa-chevron-down text-gray-500 transition-transform duration-300"></i>
+          </button>
+          <div class="hidden px-6 pb-6 text-gray-400 text-sm leading-relaxed border-t border-white/5 pt-4">
+            The <code>validate_physics</code> tool checks every workflow for physical correctness before execution. The
+            <code>resource_estimator</code> honestly tells you if something is not feasible on today's hardware. We
+            built honesty in.
+          </div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="border border-white/5 rounded-lg bg-surface overflow-hidden">
+          <button class="faq-question w-full flex items-center justify-between p-6 text-left focus:outline-none">
+            <span class="font-display font-bold text-white">I'm a student / researcher with no budget. Options?</span>
+            <i class="fas fa-chevron-down text-gray-500 transition-transform duration-300"></i>
+          </button>
+          <div class="hidden px-6 pb-6 text-gray-400 text-sm leading-relaxed border-t border-white/5 pt-4">
+            Use the 3-day free trial. Then contact us — we have academic pricing for university researchers and
+            students.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12 bg-black border-t border-cyan/20">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8">
+
+      <!-- Left -->
+      <div class="flex flex-col items-center md:items-start gap-4">
+        <div class="flex items-center gap-3">
+          <img src="assets/logo.svg" alt="Quantum Forge" class="h-8 w-8">
+          <span class="font-display font-bold text-white text-lg tracking-wider">QUANTUM FORGE</span>
+        </div>
+        <p class="text-gray-500 text-sm">Built by Ali Subhan (KNIGHT)</p>
+      </div>
+
+      <!-- Center -->
+      <div class="flex gap-8 font-mono text-sm text-gray-400">
+        <a href="#tools" class="hover:text-cyan transition-colors">Tools</a>
+        <a href="#" class="hover:text-cyan transition-colors">Pricing</a>
+        <a href="#" class="hover:text-cyan transition-colors">FAQ</a>
+        <a href="#" class="hover:text-purple transition-colors"><i class="fab fa-discord"></i> Community</a>
+      </div>
+
+      <!-- Right -->
+      <div class="text-right">
+        <p class="text-gray-500 text-xs mb-2">&copy; 2026 Quantum Forge. All rights reserved.</p>
+        <p class="text-gray-600 text-[10px] font-mono uppercase tracking-wider">
+          Built on Qiskit · PennyLane · Stim · Mitiq · PySCF
+        </p>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Script: Particles & Logic -->
+  <script>
+    // Hero Particle Network
+    const canvas = document.getElementById('hero-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let particles = [];
+
+    // Settings
+    const particleCount = 60;
+    const connectionDist = 150;
+    const speed = 0.5;
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.vx = (Math.random() - 0.5) * speed;
+        this.vy = (Math.random() - 0.5) * speed;
+        this.size = Math.random() * 2 + 1;
+        this.color = Math.random() > 0.5 ? '#00F5FF' : '#8B5CF6'; // Cyan or Purple
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+
+        // Bounce
+        if (this.x < 0 || this.x > width) this.vx *= -1;
+        if (this.y < 0 || this.y > height) this.vy *= -1;
+      }
+
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+      }
+    }
+
+    function init() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      particles = [];
+      for (let i = 0; i < particleCount; i++) {
+        particles.push(new Particle());
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+
+      // Draw connections
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 0.5;
+
+      for (let i = 0; i < particles.length; i++) {
+        let p1 = particles[i];
+        p1.update();
+        p1.draw();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          let p2 = particles[j];
+          let dx = p1.x - p2.x;
+          let dy = p1.y - p2.y;
+          let dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < connectionDist) {
+            ctx.globalAlpha = 1 - (dist / connectionDist);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', init);
+    init();
+    animate();
+
+    // Smooth Scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const targetId = this.getAttribute('href');
+        if (targetId === '#') return;
+        document.querySelector(targetId).scrollIntoView({
+          behavior: 'smooth'
+        });
+      });
+    });
+
+    // Navbar Scroll Behavior
+    let lastScroll = 0;
+    const navbar = document.querySelector('nav');
+    window.addEventListener('scroll', () => {
+      const currentScroll = window.pageYOffset;
+      if (currentScroll > lastScroll && currentScroll > 100) {
+        navbar.style.transform = 'translateY(-100%)';
+      } else {
+        navbar.style.transform = 'translateY(0)';
+      }
+      lastScroll = currentScroll;
+    });
+
+    // FAQ Accordion
+    document.querySelectorAll('.faq-question').forEach(button => {
+      button.addEventListener('click', () => {
+        const answer = button.nextElementSibling;
+        const icon = button.querySelector('i');
+
+        // Toggle current
+        answer.classList.toggle('hidden');
+        icon.style.transform = answer.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+      });
+    });
+
+    // Copy Code
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const code = btn.previousElementSibling.innerText;
+        navigator.clipboard.writeText(code);
+        const originalText = btn.innerText;
+        btn.innerText = 'Copied!';
+        setTimeout(() => {
+          btn.innerText = originalText;
+        }, 2000);
+      });
+    });
+
+    // Intersection Observer for Animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          // Animated Counters
+          if (entry.target.classList.contains('counter')) {
+            const target = parseInt(entry.target.getAttribute('data-target'));
+            let count = 0;
+            const inc = target / 50;
+            const updateCount = () => {
+              count += inc;
+              if (count < target) {
+                entry.target.innerText = Math.ceil(count);
+                requestAnimationFrame(updateCount);
+              } else {
+                entry.target.innerText = target;
+              }
+            };
+            updateCount();
+            observer.unobserve(entry.target);
+          }
+
+          // Terminal Typing
+          if (entry.target.id === 'typing-terminal') {
+            const lines = document.querySelectorAll('.type-line');
+            lines.forEach((line, index) => {
+              setTimeout(() => {
+                line.classList.remove('opacity-0');
+                line.classList.add('opacity-100');
+              }, index * 100);
+            });
+            observer.unobserve(entry.target);
+          }
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.counter').forEach(el => observer.observe(el));
+    const terminal = document.getElementById('typing-terminal');
+    if (terminal) observer.observe(terminal);
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background-main: #050511;
+  --color-background-secondary: #0B0C15;
+  --color-background-card: rgba(20, 22, 35, 0.6);
+  --color-background-glass: rgba(255, 255, 255, 0.03);
+
+  --color-primary-main: #06D6A0;
+  --color-primary-glow: rgba(6, 214, 160, 0.5);
+
+  --color-secondary-main: #BF5AF2;
+  --color-secondary-glow: rgba(191, 90, 242, 0.4);
+
+  --color-semantic-success: #32D74B;
+  --color-semantic-warning: #FFD60A;
+  --color-semantic-error: #FF453A;
+  --color-semantic-info: #64D2FF;
+
+  --color-text-primary: #F5F5F7;
+  --color-text-secondary: #86868B;
+  --color-text-muted: #424245;
+
+  --font-sans: "Inter", sans-serif;
+  --font-headings: "Outfit", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --image-primary-gradient: linear-gradient(135deg, #06D6A0 0%, #118AB2 100%);
+  --image-secondary-gradient: linear-gradient(135deg, #BF5AF2 0%, #5E5CE6 100%);
+
+  --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  --shadow-glow-sm: 0 0 10px rgba(6, 214, 160, 0.3);
+  --shadow-glow-lg: 0 0 40px rgba(94, 92, 230, 0.4);
+
+  --animate-spin-slow: spin 3s linear infinite;
+  --animate-pulse-slow: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@layer base {
+  body {
+    @apply bg-background-main text-text-primary overflow-x-hidden;
+    font-feature-settings: "ss01", "ss02", "cv01", "cv02";
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-headings font-bold tracking-tight;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-background-glass backdrop-blur-md border border-white/10 shadow-glass;
+  }
+
+  .interactive-card {
+    @apply bg-background-glass backdrop-blur-md border border-white/10 shadow-glass transition-all duration-300 hover:scale-[1.02] hover:border-primary-main/30 hover:shadow-glow-sm cursor-pointer;
+  }
+
+  .text-gradient-primary {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--image-primary-gradient);
+  }
+
+  .text-gradient-secondary {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--image-secondary-gradient);
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-background-secondary;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-white/10 rounded-full hover:bg-white/20 transition-colors;
+}

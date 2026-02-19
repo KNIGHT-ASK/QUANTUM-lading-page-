@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="800" height="600" fill="#000000"/>
+  
+  <!-- Anvil Base (Quantum Purple) -->
+  <path d="M 300 400 L 500 400 L 520 450 L 280 450 Z" fill="#8B5CF6" opacity="0.8"/>
+  <rect x="380" y="300" width="40" height="100" fill="#8B5CF6"/>
+  
+  <!-- Anvil Top -->
+  <path d="M 260 300 L 540 300 Q 560 300 560 280 L 560 250 L 240 250 L 240 280 Q 240 300 260 300 Z" fill="#8B5CF6"/>
+  
+  <!-- Atom/Circuit Rings (Electric Cyan) -->
+  <g filter="url(#glow)" stroke="#00F5FF" stroke-width="3" fill="none">
+    <ellipse cx="400" cy="220" rx="120" ry="40" transform="rotate(0 400 220)"/>
+    <ellipse cx="400" cy="220" rx="120" ry="40" transform="rotate(60 400 220)"/>
+    <ellipse cx="400" cy="220" rx="120" ry="40" transform="rotate(120 400 220)"/>
+  </g>
+  
+  <!-- Central Qubit Core -->
+  <circle cx="400" cy="220" r="15" fill="#FFFFFF" filter="url(#glow)"/>
+  
+  <!-- Text -->
+  <text x="400" y="520" font-family="Arial, sans-serif" font-size="40" font-weight="300" fill="#FFFFFF" text-anchor="middle" letter-spacing="4">QUANTUM</text>
+  <text x="400" y="560" font-family="Arial, sans-serif" font-size="48" font-weight="bold" fill="#FFFFFF" text-anchor="middle" letter-spacing="2">FORGE</text>
+</svg>

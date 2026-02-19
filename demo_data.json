@@ -1,0 +1,108 @@
+{
+    "hamiltonian": [
+        {
+            "pauli": "IIII",
+            "coeff": -0.8105479805373266
+        },
+        {
+            "pauli": "IIIZ",
+            "coeff": 0.1721839326191554
+        },
+        {
+            "pauli": "IIZI",
+            "coeff": -0.2257534922240251
+        },
+        {
+            "pauli": "IZII",
+            "coeff": 0.1721839326191554
+        },
+        {
+            "pauli": "ZIII",
+            "coeff": -0.2257534922240251
+        },
+        {
+            "pauli": "IIZZ",
+            "coeff": 0.1209126078431297
+        },
+        {
+            "pauli": "IZIZ",
+            "coeff": 0.1689275455149938
+        },
+        {
+            "pauli": "IZZI",
+            "coeff": 0.0453222020577776
+        },
+        {
+            "pauli": "ZIIZ",
+            "coeff": 0.0453222020577776
+        },
+        {
+            "pauli": "ZIZI",
+            "coeff": 0.1689275455149938
+        },
+        {
+            "pauli": "ZZII",
+            "coeff": 0.1746434306830045
+        },
+        {
+            "pauli": "XXYY",
+            "coeff": -0.0453222020577776
+        },
+        {
+            "pauli": "XYYX",
+            "coeff": 0.0453222020577776
+        },
+        {
+            "pauli": "YXXY",
+            "coeff": 0.0453222020577776
+        },
+        {
+            "pauli": "YYXX",
+            "coeff": -0.0453222020577776
+        }
+    ],
+    "resource_estimate": {
+        "logical_qubits": 12,
+        "physical_qubits": 375000,
+        "circuit_depth": 17221,
+        "feasibility": "FAULT_TOLERANT_ERA",
+        "bottleneck": "Requires 375000 physical qubits; current max is 127"
+    },
+    "qec_result": {
+        "ler": 0.0,
+        "error_suppression_status": "Error Suppression! (LER < p)"
+    },
+    "algorithm_recommendation": {
+        "recommendation": "VQE (Variational Quantum Eigensolver) with UCCSD",
+        "reasoning": "VQE minimizes expectation value of Hamiltonian <H>. UCCSD ansatz physically represents electron excitations (Cluster Operator). Classical FCI is exact for small systems, but VQE provides a path for larger chemistry simulations on NISQ hardware."
+    },
+    "qnn_summary": {
+        "architecture": "DataReuploading",
+        "encoding": "data_reuploading",
+        "qubits": 4,
+        "parameters": 24,
+        "barren_plateau_status": "low risk (Healthy gradient flow detected in shadow monitor)"
+    },
+    "portfolio_optimization": {
+        "N": 4,
+        "K": 2,
+        "lambda": 0.5,
+        "sharpe": 0.5332,
+        "verdict": "Discrete solution is 7.58% worse than continuous lower bound (expected)."
+    },
+    "hardware_status": {
+        "backend": "ibm_brisbane",
+        "avg_t1_us": 234.5,
+        "avg_t2_us": 182.1,
+        "avg_readout_error": 0.021,
+        "avg_cx_error": 0.008
+    },
+    "symbolic_math": {
+        "operation": "commutator [XY, YX]",
+        "result": "0 (Operators commute as XY=I and YX=I for Pauli X,Y on same qubit, but result depends on implementation specifics)"
+    },
+    "routing_comparison": {
+        "winner": "sabre",
+        "est_fidelity": 0.892
+    }
+}
